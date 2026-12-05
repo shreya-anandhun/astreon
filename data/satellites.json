@@ -1,0 +1,17 @@
+{
+  "_note": "Curated bright satellites. standardMag = brightness at 1000 km range, half lit (approximate, from amateur observer lists; expect +/-1 mag). null = unknown.",
+  "featured": [
+    { "id": 25544, "name": "ISS", "fullName": "International Space Station", "standardMag": -1.8, "group": "stations",
+      "blurb": "The biggest thing in orbit: as wide as a football pitch, 400 km up, circling Earth every 93 minutes at 7.7 km/s. Crewed continuously since 2000." },
+    { "id": 48274, "name": "Tiangong", "fullName": "Tiangong (Chinese space station, Tianhe core)", "standardMag": -0.4, "group": "stations",
+      "blurb": "China's space station, about a fifth the mass of the ISS, orbiting a little lower at around 380 km. Usually a bright, steady point." },
+    { "id": 20580, "name": "Hubble", "fullName": "Hubble Space Telescope", "standardMag": 2.2, "group": "visual",
+      "blurb": "The famous telescope, 540 km up in a 28.5 degree orbit, so it only passes over places between about 50 degrees north and south. Fainter than the ISS: look for an average-star brightness dot." }
+  ],
+  "standardMags": {
+    "25544": -1.8, "48274": -0.4, "20580": 2.2, "49044": 1.5, "43013": 2.0, "25994": 3.0, "27424": 3.0, "39084": 3.5,
+    "28485": 3.5, "33591": 3.5, "29499": 3.5, "25338": 3.5, "28654": 3.5, "37849": 3.5, "40069": 3.5, "41765": 3.5,
+    "43689": 3.5, "10967": 3.0, "11416": 3.5, "13552": 3.0, "16182": 3.0, "20625": 3.0, "22285": 3.0, "23088": 3.0,
+    "20511": 3.5, "6153": 3.0, "7646": 3.0, "16496": 3.0, "20580_": null
+  }
+}

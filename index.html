@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-text="large">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Overhead Tonight</title>
+<meta name="description" content="What can I see overhead tonight, where do I look, and when? Live ISS tracker, visible pass predictions, sky chart, Moon and planets. Works offline.">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#app">Skip to tonight's sky</a>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="#top" aria-label="Overhead Tonight, back to top">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="6.5" fill="currentColor"/><ellipse cx="16" cy="16" rx="14" ry="5" fill="none" stroke="currentColor" stroke-width="1.5" transform="rotate(-25 16 16)"/><circle cx="27" cy="9" r="2.2" fill="var(--accent)"/></svg>
+    <span>Overhead <b>Tonight</b></span>
+  </a>
+  <nav class="topnav" aria-label="Sections">
+    <a href="#tonight">Tonight</a><a href="#map">Map</a><a href="#passes">Passes</a><a href="#sky">Sky</a><a href="#moon">Moon</a><a href="#learn">Learn</a>
+  </nav>
+  <div class="topbar-tools">
+    <span class="fresh-badge" id="freshBadge" data-explain="epoch" title="How old the orbit data is"><i></i><span>loading…</span></span>
+    <button class="icon-btn" id="themeToggle" aria-pressed="false" title="Red-light night mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg><span>Night</span></button>
+    <button class="icon-btn" id="textToggle" title="Text size"><span class="aa">A<small>A</small></span></button>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero" aria-label="Introduction">
+  <canvas id="heroCanvas" class="hero-canvas" aria-hidden="true"></canvas>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="hero-copy">
+    <p class="eyebrow reveal"><span class="dot"></span>Chennai Amateur Astronomers’ Circle · skywatch tool</p>
+    <h1 class="hero-title"><span class="line"><span class="word">What’s</span> <span class="word">that</span></span><span class="line"><span class="word">bright</span> <span class="word accent">dot?</span></span></h1>
+    <p class="hero-sub reveal">A star, a plane, or the space station? Find out where to look and when, from a phone in a dark field, with no signal and no ads.</p>
+    <div class="hero-cta reveal">
+      <a class="btn btn-primary" href="#tonight" id="ctaTonight">Show me tonight <span class="arrow">↗</span></a>
+      <a class="btn btn-ghost" href="#how">How it works</a>
+    </div>
+    <div class="hero-ticker reveal" id="heroTicker" aria-live="polite">
+      <span class="pulse"></span><span id="heroTickerText">Finding the space station…</span>
+    </div>
+  </div>
+  <div class="scroll-hint" aria-hidden="true"><span>Scroll</span><i></i></div>
+  <p class="hero-foot" aria-hidden="true">Every number on this page is computed on your device<br>from public orbit data. Tap anything underlined to learn why.</p>
+  <p class="hero-foot right" aria-hidden="true">NO ACCOUNT · NO WEATHER · NO TRACKING</p>
+</section>
+
+<!-- ============ 3D CARD WALL ============ -->
+<section class="wall" id="wall" aria-label="What this page does">
+  <div class="wall-sticky">
+    <div class="wall-title">
+      <h2>One page. <span class="accent">Everything overhead.</span></h2>
+      <p>Scroll to fly through it.</p>
+    </div>
+    <div class="wall-scene" id="wallScene">
+      <article class="wcard" data-depth="0"><div class="wcard-art art-map"><svg viewBox="0 0 200 110" aria-hidden="true"><path class="wtrack" d="M0 70 C 40 20, 80 20, 100 55 S 160 95, 200 40"/><circle class="wsat" cx="100" cy="55" r="4"/><circle class="wring" cx="100" cy="55" r="22"/></svg></div><h3>Live space station</h3><p>Where the ISS is right now, and its path for the next 90 minutes.</p></article>
+      <article class="wcard" data-depth="1"><div class="wcard-art art-pass"><div class="wrow"><b>19:42</b><span>NW → 61° → SE</span><i>−3.4</i></div><div class="wrow"><b>21:18</b><span>W → 23° → S</span><i>−1.9</i></div><div class="wrow dim"><b>05:10</b><span>SW → 44° → NE</span><i>−2.8</i></div></div><h3>Visible passes, 7 days</h3><p>Only the ones you can actually see: sunlit satellite, dark sky, high enough.</p></article>
+      <article class="wcard" data-depth="2"><div class="wcard-art art-sky"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="wring"/><circle cx="60" cy="60" r="36" class="wring faint"/><circle cx="60" cy="60" r="18" class="wring faint"/><path class="wtrack" d="M20 95 Q 60 10 108 50"/><circle class="wsat" cx="60" cy="32" r="3.5"/><circle cx="85" cy="80" r="4" class="wmoon"/></svg></div><h3>Look-up sky chart</h3><p>Horizon at the edge, overhead in the middle, with the Moon and planets.</p></article>
+      <article class="wcard" data-depth="3"><div class="wcard-art art-moon"><div class="wmoonbig"><i></i></div><div class="wplanets"><span>♀ Venus</span><span>♃ Jupiter</span><span>♂ Mars</span></div></div><h3>Moon &amp; planets tonight</h3><p>Phase, rise and set, and which bright dots are planets.</p></article>
+      <article class="wcard" data-depth="4"><div class="wcard-art art-alert"><div class="wcount"><span>00</span>:<span>42</span>:<span>07</span></div><div class="wlabel">next good pass</div></div><h3>“Go outside now”</h3><p>A countdown to the next good pass and an alert a few minutes before.</p></article>
+      <article class="wcard" data-depth="5"><div class="wcard-art art-offline"><div class="wsignal"><i></i><i></i><i></i><i></i></div><div class="wlabel">no signal · still works</div></div><h3>Works in a dark field</h3><p>After one visit it keeps predicting for days, and tells you how fresh its data is.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="how" id="how" aria-label="How it works">
+  <div class="how-sticky">
+    <div class="how-head">
+      <p class="eyebrow"><span class="dot"></span>How it works · no magic, just geometry</p>
+      <h2>From a list of numbers<br>to <span class="accent">“look 32° up, north-west”</span></h2>
+    </div>
+    <div class="how-track" id="howTrack">
+      <article class="step"><span class="num">01</span><h3>Orbit numbers</h3><p>CelesTrak publishes a snapshot of each orbit from US Space Force radar tracking: tilt, shape, speed and a drag term. A few kilobytes. <button class="tlink" data-explain="epoch">Why freshness matters</button></p><svg viewBox="0 0 160 90" class="step-art" aria-hidden="true"><text x="8" y="22" class="mono">INCLINATION 51.63</text><text x="8" y="44" class="mono">MEAN_MOTION 15.497</text><text x="8" y="66" class="mono">BSTAR 1.39e-4</text></svg></article>
+      <article class="step"><span class="num">02</span><h3>SGP4</h3><p>The standard orbit model turns that snapshot into a position at any moment, allowing for Earth’s equatorial bulge and thin air. The one step we take from a library. <button class="tlink" data-explain="sgp4">What SGP4 is</button></p><svg viewBox="0 0 160 90" class="step-art" aria-hidden="true"><ellipse cx="80" cy="45" rx="70" ry="28" class="orbit"/><circle cx="80" cy="45" r="14" class="earth"/><circle class="sat-dot" r="4"><animateMotion dur="6s" repeatCount="indefinite" path="M150 45 A70 28 0 1 1 10 45 A70 28 0 1 1 150 45"/></circle></svg></article>
+      <article class="step"><span class="num">03</span><h3>Spin the Earth</h3><p>That position is relative to the stars. The ground has turned underneath, so we rotate by the sidereal angle to get a position fixed to the planet. <button class="tlink" data-explain="lookAngles">The three steps</button></p><svg viewBox="0 0 160 90" class="step-art" aria-hidden="true"><circle cx="80" cy="45" r="34" class="earth"/><g class="spin"><line x1="80" y1="45" x2="114" y2="45" class="axis"/><circle cx="114" cy="45" r="3" class="sat-dot"/></g><line x1="80" y1="45" x2="80" y2="6" class="axis dashed"/></svg></article>
+      <article class="step"><span class="num">04</span><h3>Your horizon</h3><p>Your latitude and longitude become a point on the WGS84 globe. Subtract, rotate into east/north/up, and azimuth and elevation fall out of one atan2 and one asin.</p><svg viewBox="0 0 160 90" class="step-art" aria-hidden="true"><line x1="10" y1="80" x2="150" y2="80" class="axis"/><circle cx="40" cy="80" r="4" class="obs"/><circle cx="120" cy="22" r="4" class="sat-dot"/><line x1="40" y1="80" x2="120" y2="22" class="ray"/><path d="M70 80 A30 30 0 0 0 66 61" class="angle"/><text x="74" y="74" class="mono small">32°</text></svg></article>
+      <article class="step"><span class="num">05</span><h3>Lit, and dark</h3><p>Visible only if the satellite is in sunlight while you are in darkness: the Sun more than 6° below your horizon, and the satellite outside Earth’s shadow. <button class="tlink" data-explain="whyDusk">Why dusk and dawn</button></p><svg viewBox="0 0 160 90" class="step-art" aria-hidden="true"><circle cx="50" cy="45" r="22" class="earth"/><rect x="50" y="23" width="110" height="44" class="shadow"/><circle cx="130" cy="20" r="4" class="sat-dot"/><circle cx="130" cy="45" r="4" class="sat-dot dark"/><text x="2" y="12" class="mono small">☀ →</text></svg></article>
+      <article class="step"><span class="num">06</span><h3>Go outside</h3><p>Rise time, direction, peak height, how long, and how bright. Then we draw it on a chart you can hold over your head. <button class="tlink" data-explain="skyChart">Reading the chart</button></p><svg viewBox="0 0 160 90" class="step-art" aria-hidden="true"><circle cx="80" cy="45" r="40" class="orbit"/><path d="M48 75 Q 80 0 118 60" class="ray"/><text x="76" y="10" class="mono small">N</text><text x="34" y="49" class="mono small">E</text><text x="118" y="49" class="mono small">W</text></svg></article>
+    </div>
+    <div class="how-progress" aria-hidden="true"><i id="howProgress"></i></div>
+  </div>
+</section>
+
+<!-- ============ THE APP ============ -->
+<section class="app" id="app">
+  <div class="status-bar" id="statusBar">
+    <button class="chip" id="locBtn" title="Change location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg><span id="locName">Chennai (default)</span></button>
+    <button class="chip" id="satBtn" title="Choose a satellite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l4-4 4 4-4 4zM13 21l4-4 4 4-4 4zM9 9l6 6M13 3l8 8-3 3-8-8zM3 13l8 8-3 3-8-8z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span id="satName">ISS</span></button>
+    <span class="chip static" id="dataFresh" data-explain="epoch"><i class="fdot"></i><span>Orbit data: loading…</span></span>
+    <span class="chip static" id="offlineBadge" data-explain="offline" hidden><span>Offline · using saved data</span></span>
+    <span class="chip static" id="clock" aria-live="off"></span>
+  </div>
+  <div class="notice" id="notice" hidden></div>
+
+  <!-- TONIGHT -->
+  <section class="panel tonight" id="tonight" aria-labelledby="tonightH">
+    <div class="panel-head"><p class="eyebrow"><span class="dot"></span>Tonight</p><h2 id="tonightH">Next <span data-explain="pass" class="term">pass</span> of <span id="tonightSat">the ISS</span></h2></div>
+    <div class="tonight-grid">
+      <div class="next-card" id="nextCard">
+        <div class="countdown" id="countdown" aria-live="polite"><span class="cd-num" id="cdH">--</span><span class="cd-sep">:</span><span class="cd-num" id="cdM">--</span><span class="cd-sep">:</span><span class="cd-num" id="cdS">--</span></div>
+        <p class="cd-label" id="cdLabel">computing passes…</p>
+        <div class="next-summary" id="nextSummary"></div>
+        <div class="alert-row">
+          <label class="switch"><input type="checkbox" id="alertToggle"><span class="track"></span><span class="switch-label">Alert me</span></label>
+          <select id="alertMinutes" aria-label="Minutes before"><option value="3">3 min before</option><option value="5" selected>5 min before</option><option value="10">10 min before</option><option value="15">15 min before</option></select>
+        </div>
+        <p class="fineprint" id="alertNote">Alerts only fire while this page is open: there is no server to push them. On iPhone, add the page to your Home Screen first.</p>
+      </div>
+      <div class="sun-card" id="sunCard">
+        <h3><span data-explain="twilight" class="term">Darkness</span> tonight</h3>
+        <dl id="sunTimes"></dl>
+        <p class="fineprint" id="betaNote" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section class="panel" id="map" aria-labelledby="mapH">
+    <div class="panel-head"><p class="eyebrow"><span class="dot"></span>Live</p><h2 id="mapH">Where is <span id="mapSat">the ISS</span> right now?</h2></div>
+    <div class="map-wrap">
+      <canvas id="mapCanvas" aria-label="World map with the satellite's position and ground track" role="img"></canvas>
+      <div class="map-legend"><span><i class="lg lg-sat"></i>now</span><span><i class="lg lg-track"></i><span data-explain="groundTrack" class="term">next 90 min</span></span><span><i class="lg lg-foot"></i><span data-explain="footprint" class="term">can see it</span></span><span><i class="lg lg-night"></i>night</span><span><i class="lg lg-you"></i>you</span></div>
+    </div>
+    <div class="stat-row" id="mapStats">
+      <div class="stat"><b id="stLat">—</b><span>latitude</span></div>
+      <div class="stat"><b id="stLon">—</b><span>longitude</span></div>
+      <div class="stat"><b id="stAlt">—</b><span>height</span></div>
+      <div class="stat"><b id="stSpeed">—</b><span data-explain="speed" class="term">speed</span></div>
+      <div class="stat"><b id="stOver">—</b><span>over</span></div>
+      <div class="stat"><b id="stLit">—</b><span data-explain="shadow" class="term">sunlit?</span></div>
+    </div>
+  </section>
+
+  <!-- PASSES -->
+  <section class="panel" id="passes" aria-labelledby="passesH">
+    <div class="panel-head">
+      <p class="eyebrow"><span class="dot"></span>Next 7 days</p>
+      <h2 id="passesH">Visible passes from <span id="passesLoc">Chennai</span></h2>
+      <label class="switch small"><input type="checkbox" id="showAll"><span class="track"></span><span class="switch-label">Show passes you can’t see, and why</span></label>
+    </div>
+    <ol class="pass-list" id="passList"><li class="muted">computing…</li></ol>
+    <p class="fineprint">Times are your device’s local time. Start = when it first becomes visible (above 10°, sunlit, your sky dark). <span class="term" data-explain="approx">What is approximate</span>.</p>
+  </section>
+
+  <!-- SKY CHART -->
+  <section class="panel" id="sky" aria-labelledby="skyH">
+    <div class="panel-head"><p class="eyebrow"><span class="dot"></span>Look up</p><h2 id="skyH">Sky chart <button class="tlink" data-explain="skyChart">how to read it</button></h2>
+      <select id="skyPassSelect" aria-label="Which pass to draw"></select>
+    </div>
+    <div class="sky-wrap">
+      <canvas id="skyCanvas" role="img" aria-label="Circular sky chart with the pass drawn as an arc, plus the Moon and planets"></canvas>
+    </div>
+    <div class="sky-legend"><span><i class="lg lg-track"></i>sunlit path</span><span><i class="lg lg-dash"></i>in shadow</span><span><i class="lg lg-moon"></i>Moon</span><span><i class="lg lg-planet"></i>planet</span><span><i class="lg lg-star"></i>bright star</span></div>
+    <p class="fineprint">Hold the phone over your head with N pointing north: east is on the left, like the real sky. Rings are 30° and 60° <span class="term" data-explain="elevation">elevation</span>.</p>
+  </section>
+
+  <!-- MOON & PLANETS -->
+  <section class="panel" id="moon" aria-labelledby="moonH">
+    <div class="panel-head"><p class="eyebrow"><span class="dot"></span>Also up there</p><h2 id="moonH">Moon &amp; <span class="term" data-explain="planets">planets</span> tonight</h2></div>
+    <div class="moon-grid">
+      <div class="moon-card" id="moonCard"><canvas id="moonCanvas" width="160" height="160" aria-hidden="true"></canvas><div id="moonInfo"></div></div>
+      <ul class="planet-list" id="planetList"></ul>
+    </div>
+  </section>
+
+  <!-- LEARN -->
+  <section class="panel" id="learn" aria-labelledby="learnH">
+    <div class="panel-head"><p class="eyebrow"><span class="dot"></span>Teach as you go</p><h2 id="learnH">Questions people ask at the skywatch</h2></div>
+    <div class="learn-grid" id="learnGrid"></div>
+  </section>
+
+  <footer class="foot">
+    <p><b>Data:</b> CelesTrak GP elements (OMM JSON), fetched at most every 2 hours; a GitHub Action also keeps a copy in the repo. <b>Maths:</b> SGP4 via satellite.js; frames, look angles, Sun, shadow, passes and brightness written here and unit-tested. Moon and planets via astronomy-engine.</p>
+    <p><b>Approximate:</b> pass times (seconds, drifting with data age), shadow entry (a few seconds), brightness (about a magnitude). No weather data is used. <a href="https://github.com/shreya-anandhun/overhead-tonight#readme">README &amp; verification notes</a>.</p>
+    <p class="muted">Built for the Chennai Amateur Astronomers’ Circle. Free, open, no account.</p>
+  </footer>
+</section>
+</main>
+
+<!-- LOCATION DIALOG -->
+<dialog id="locDialog" class="dlg">
+  <form method="dialog">
+    <h3>Where are you watching from?</h3>
+    <button type="button" class="btn btn-primary wide" id="useDevice">Use this device’s location</button>
+    <p class="fineprint" id="locError" hidden></p>
+    <label>Or pick a city<select id="citySelect"></select></label>
+    <div class="latlon"><label>Latitude<input id="latInput" type="number" step="0.0001" min="-90" max="90" inputmode="decimal"></label><label>Longitude<input id="lonInput" type="number" step="0.0001" min="-180" max="180" inputmode="decimal"></label></div>
+    <div class="dlg-actions"><button type="button" class="btn btn-ghost" id="locCancel">Cancel</button><button type="button" class="btn btn-primary" id="locApply">Use these coordinates</button></div>
+  </form>
+</dialog>
+
+<!-- SATELLITE DIALOG -->
+<dialog id="satDialog" class="dlg">
+  <form method="dialog">
+    <h3>Which satellite?</h3>
+    <div class="featured" id="satFeatured"></div>
+    <label>Search bright satellites by name<input id="satSearch" type="search" placeholder="e.g. Hubble, Tiangong, Envisat" autocomplete="off"></label>
+    <ul class="sat-results" id="satResults"></ul>
+    <p class="fineprint">List: CelesTrak’s 100 brightest objects plus the stations. Brightness estimates exist only for satellites with a known standard magnitude; others show “unknown”.</p>
+    <div class="dlg-actions"><button type="button" class="btn btn-ghost" id="satCancel">Close</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
