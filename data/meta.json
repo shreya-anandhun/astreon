@@ -1,5 +1,8 @@
 {
-  "fetchedAt": "2026-12-05T11:36:08Z",
+  "fetchedAt": "2026-12-05T11:55:49.294Z",
   "source": "CelesTrak GP JSON",
-  "groups": ["stations", "visual"]
+  "groups": [
+    "stations",
+    "visual"
+  ]
 }
