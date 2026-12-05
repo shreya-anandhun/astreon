@@ -4,7 +4,7 @@
 
 A static, offline-capable web app for the Chennai Amateur Astronomers’ Circle. It shows where the ISS (or Tiangong, Hubble, or any of CelesTrak’s 100 brightest satellites) is right now, predicts the passes you can actually *see* over the next 7 days, draws them on a hold-over-your-head sky chart with the Moon and planets, counts down to the next good pass, and explains every term in plain English. No backend, no API keys, no weather, no account. GitHub Pages only.
 
-- Live: `https://<user>.github.io/overhead-tonight/` (after enabling Pages on this repo, see below)
+- Live: <https://shreya-anandhun.github.io/overhead-tonight/>
 - Run locally: `npm run serve` then open <http://localhost:8080> (any static server works; the page is plain HTML + ES modules)
 - Tests: `npm test` (Node 20+, no other dependencies needed for the tests)
 
