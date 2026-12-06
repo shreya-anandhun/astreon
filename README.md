@@ -1,10 +1,10 @@
-# Overhead Tonight
+# Astreon ✦
 
-**What can I see overhead tonight, where do I look, and when?**
+**Look up. Know what you’re seeing.** What can I see overhead tonight, where do I look, and when?
 
-A static, offline-capable web app for the Chennai Amateur Astronomers’ Circle. It shows where the ISS (or Tiangong, Hubble, or any of CelesTrak’s 100 brightest satellites) is right now, predicts the passes you can actually *see* over the next 7 days, draws them on a hold-over-your-head sky chart with the Moon and planets, counts down to the next good pass, and explains every term in plain English. No backend, no API keys, no weather, no account. GitHub Pages only.
+Astreon is a static, offline-capable web app for the Chennai Amateur Astronomers’ Circle. It shows where the ISS (or Tiangong, Hubble, or any of CelesTrak’s 100 brightest satellites) is right now, predicts the passes you can actually *see* over the next 7 days, draws them on a hold-over-your-head sky chart with the Moon and planets, counts down to the next good pass, and explains every term in plain English. No backend, no API keys, no weather, no account. GitHub Pages only.
 
-- Live: <https://shreya-anandhun.github.io/overhead-tonight/>
+- Live: <https://shreya-anandhun.github.io/astreon/>
 - Run locally: `npm run serve` then open <http://localhost:8080> (any static server works; the page is plain HTML + ES modules)
 - Tests: `npm test` (Node 20+, no other dependencies needed for the tests)
 
@@ -23,6 +23,7 @@ A static, offline-capable web app for the Chennai Amateur Astronomers’ Circle.
 All of this is in `src/astro/`, in small commented functions with unit tests in `tests/`. Kilometres and radians inside; degrees only at the edges.
 
 1. **Elements → position (SGP4), `propagate.js`.** The one step taken from a library: [satellite.js](https://github.com/shashwatak/satellite-js) 7.2 (`json2satrec` + `propagate`). SGP4 is the standard analytic model that turns a GP element set into a position at any time. It models Earth’s oblateness (J2–J4 zonal harmonics), a simple exponential atmosphere through the B\* drag term, and for 12-hour-plus orbits the pull of the Sun and Moon. It outputs position in the **TEME** frame (True Equator, Mean Equinox: an inertial frame tied to the stars, with z along Earth’s spin axis). Only the pure-JS part of the library is bundled (`vendor/satellite.js`, built by `npm run build:vendor`); its WebAssembly path is not used.
+   The hero globe uses one more library, [three.js](https://threejs.org) r187 (`vendor/three.js`, same build script), purely for drawing: it renders a textured sphere, the day/night terminator (from the same Sun vector as step 6), the live station position and its 93-minute track, all computed by the modules below and handed to it as ECEF coordinates. Nothing scientific comes from three.js. The Earth textures (`vendor/textures/`) are the NASA Blue Marble / Earth-at-night / cloud images shipped with the three.js examples (public domain NASA imagery); the city lights are a texture, not live data. If WebGL is unavailable the hero falls back to a 2D canvas scene and the rest of the app is unaffected.
 2. **Time, `time.js`.** Julian Date from a JS `Date`, and **Greenwich Mean Sidereal Time** (IAU 1982 polynomial): the angle the Earth has turned relative to the stars. UTC is used as UT1 (error under 0.9 s of rotation, i.e. under 0.004°).
 3. **TEME → Earth-fixed (ECEF), `frames.js`.** Rotate about z by GMST. Polar motion (metres) is ignored.
 4. **Observer → ECEF, `frames.js`.** Latitude, longitude and height on the WGS84 ellipsoid, using the prime-vertical radius of curvature N. (Height barely matters: 100 m changes a 400 km range by nothing visible.)
@@ -82,6 +83,8 @@ for (const p of findPasses(iss, chennai, new Date(), 7, { standardMag: -1.8 }).f
 then open `https://www.heavens-above.com/PassSummary.aspx?satid=25544&lat=13.0827&lng=80.2707&alt=6&tz=UCT` (note: `tz=IST` on Heavens-Above means Israel, not India; use `UCT` and add 5:30).
 
 **Unit tests (`npm test`, 30 tests)** cover: GMST vs satellite.js across decades; WGS84 conversions and their inverse; look angles vs the library over an orbit; zenith and due-east sanity cases; Sun direction vs astronomy-engine and satellite.js; Sun elevation vs astronomy-engine through a day; cylindrical shadow vs the library’s penumbra model over 24 h; pass internal consistency (rise before set, crossings really at 0°, peak really the maximum, visible points really sunlit-and-dark, passes near dusk/dawn unless the satellite is in continuous sunlight); magnitude identities; Moon/planet/twilight sanity for Chennai; and that every file the service worker pre-caches exists and nothing on the page is loaded from a CDN.
+
+**Decoration vs. data.** The sparkles, cursor halo, wordmark animation, marquee facts, card tilt and the drifting constellation behind the Learn section are decoration. They are all switched off in red-light mode (and under `prefers-reduced-motion`) so nothing bright or moving competes with dark-adapted eyes; the hero globe stays but is tinted red. Nothing on the page that shows a number, a time or a direction is animated in a way that changes the value.
 
 **Not yet verified on real devices** (and how to): notifications on Android Chrome and iOS Safari (expected: Android fires while the tab is open; iOS only from a Home-Screen install); dark-adaptation readability in a field (ask three members to read the pass list at minimum brightness in red mode).
 

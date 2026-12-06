@@ -113,7 +113,8 @@ html[data-theme="red"] .btn-primary { background: var(--fg); color: #000; }
   background-size: 64px 64px; mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); }
 
 /* ---------- hero ---------- */
-.hero { position: relative; min-height: 100svh; display: grid; place-items: center; overflow: hidden; padding: 120px 20px 80px; isolation: isolate; }
+.hero { position: relative; min-height: 100svh; display: grid; place-items: center; overflow: hidden; padding: 120px 20px 110px; isolation: isolate; }
+.hero-canvas { touch-action: pan-y; }
 .hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
 .hero-copy { position: relative; z-index: 2; text-align: center; max-width: 960px; }
 .hero-title { font-size: clamp(2.8rem, 9.5vw, 7.2rem); font-weight: 600; letter-spacing: -0.04em; line-height: .98; margin: 22px 0 26px; }
@@ -132,9 +133,12 @@ html[data-theme="red"] .btn-primary { background: var(--fg); color: #000; }
 .scroll-hint i { width: 22px; height: 36px; border: 1.5px solid var(--line-strong); border-radius: 12px; position: relative; }
 .scroll-hint i::after { content: ''; position: absolute; left: 50%; top: 7px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: var(--accent); animation: wheel 1.8s infinite var(--ease); }
 @keyframes wheel { 0% { transform: translateY(0); opacity: 1;} 80% { transform: translateY(14px); opacity: 0;} 100% { opacity: 0;} }
+.hero-hint { position: absolute; z-index: 2; bottom: 12px; left: 50%; transform: translateX(-50%); font-family: var(--mono); font-size: .62em; letter-spacing: .26em; text-transform: uppercase; color: var(--fg-faint); white-space: nowrap; }
+.hero-copy { pointer-events: none; } .hero-copy a, .hero-copy button, .hero-copy .term { pointer-events: auto; }
 .hero-foot { position: absolute; z-index: 2; bottom: 34px; left: 28px; max-width: 320px; font-size: .78em; color: var(--fg-faint); line-height: 1.45; }
 .hero-foot.right { left: auto; right: 28px; text-align: right; font-family: var(--mono); letter-spacing: .28em; font-size: .62em; }
-@media (max-width: 760px) { .hero-foot { display: none; } .hero { padding-top: 96px; } .hero-ticker { white-space: normal; text-align: left; line-height: 1.35; } }
+@media (max-width: 1100px) { .hero-foot { display: none; } }
+@media (max-width: 760px) { .hero-hint { font-size: .55em; white-space: normal; text-align: center; max-width: 80vw; } .hero { padding-top: 96px; } .hero-ticker { white-space: normal; text-align: left; line-height: 1.35; } }
 
 /* ---------- 3D card wall ---------- */
 .wall { position: relative; height: 420vh; }

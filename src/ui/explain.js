@@ -85,7 +85,7 @@ export const GLOSSARY = {
   },
 };
 
-let panel;
+let panel, decoder, decoderTimer;
 
 export function initExplain(root = document) {
   panel = document.createElement('div');
@@ -100,9 +100,41 @@ export function initExplain(root = document) {
     const el = e.target.closest('[data-explain]');
     if (!el) return;
     e.preventDefault();
+    hideDecoder();
     openExplain(el.dataset.explain);
   });
+  // Hover decoder (desktop): a one-line definition without leaving the paragraph
+  if (matchMedia('(pointer: fine)').matches) {
+    decoder = document.createElement('div'); decoder.className = 'decoder'; decoder.setAttribute('role', 'tooltip'); document.body.appendChild(decoder);
+    root.addEventListener('pointerover', (e) => {
+      const el = e.target.closest && e.target.closest('[data-explain]');
+      if (!el || el.closest('.explain-panel')) return;
+      clearTimeout(decoderTimer);
+      decoderTimer = setTimeout(() => showDecoder(el), 120);
+    });
+    root.addEventListener('pointerout', (e) => {
+      const el = e.target.closest && e.target.closest('[data-explain]');
+      if (!el) return;
+      clearTimeout(decoderTimer); hideDecoder();
+    });
+    addEventListener('scroll', hideDecoder, { passive: true });
+  }
 }
+
+function showDecoder(el) {
+  const entry = GLOSSARY[el.dataset.explain]; if (!entry) return;
+  const first = entry.body.split(/(?<=[.!?])\s/)[0];
+  decoder.innerHTML = `<b><svg class="spark" viewBox="-10 -10 20 20" width="12" height="12"><path d="M0 -9 C1.2 -2.4 2.4 -1.2 9 0 C2.4 1.2 1.2 2.4 0 9 C-1.2 2.4 -2.4 1.2 -9 0 C-2.4 -1.2 -1.2 -2.4 0 -9Z"/></svg>${entry.title}</b>${first}<i>Astreon decoder · tap for more</i>`;
+  const r = el.getBoundingClientRect();
+  decoder.classList.remove('below'); decoder.style.left = '0px'; decoder.style.top = '0px';
+  decoder.classList.add('show');
+  const d = decoder.getBoundingClientRect();
+  let left = Math.max(12, Math.min(innerWidth - d.width - 12, r.left - 16));
+  let top = r.top - d.height - 14;
+  if (top < 70) { top = r.bottom + 14; decoder.classList.add('below'); }
+  decoder.style.left = `${left}px`; decoder.style.top = `${top}px`;
+}
+function hideDecoder() { decoder && decoder.classList.remove('show'); }
 
 export function openExplain(key) {
   const entry = GLOSSARY[key];

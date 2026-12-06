@@ -4,14 +4,15 @@
 //   - Orbit data under data/: network first, falling back to the cached copy,
 //     so predictions keep working offline from the last elements we saw.
 // Bump VERSION when files change so old caches are dropped.
-const VERSION = 'overhead-v1';
+const VERSION = 'astreon-v2';
 const SHELL = [
-  './', 'index.html', 'styles.css', 'manifest.webmanifest', 'icon.svg',
+  './', 'index.html', 'styles.css', 'effects.css', 'manifest.webmanifest', 'icon.svg',
   'src/app.js', 'src/data.js', 'src/location.js', 'src/alerts.js',
-  'src/ui/map.js', 'src/ui/skychart.js', 'src/ui/landing.js', 'src/ui/explain.js', 'src/ui/regions.js',
+  'src/ui/map.js', 'src/ui/skychart.js', 'src/ui/landing.js', 'src/ui/explain.js', 'src/ui/regions.js', 'src/ui/globe.js', 'src/ui/sparkles.js', 'src/ui/motion.js',
   'src/astro/time.js', 'src/astro/frames.js', 'src/astro/sun.js', 'src/astro/eclipse.js', 'src/astro/propagate.js',
   'src/astro/magnitude.js', 'src/astro/passes.js', 'src/astro/groundtrack.js', 'src/astro/tonight.js',
-  'vendor/satellite.js', 'vendor/astronomy-engine.js', 'vendor/gsap.min.js', 'vendor/ScrollTrigger.min.js', 'vendor/lenis.min.js',
+  'vendor/satellite.js', 'vendor/astronomy-engine.js', 'vendor/three.js',
+  'vendor/textures/earth_atmos_2048.jpg', 'vendor/textures/earth_lights_2048.png', 'vendor/textures/earth_clouds_1024.png', 'vendor/textures/earth_specular_2048.jpg', 'vendor/gsap.min.js', 'vendor/ScrollTrigger.min.js', 'vendor/lenis.min.js',
   'vendor/fonts/Geist-Variable.woff2', 'vendor/fonts/GeistMono-Variable.woff2',
   'data/coastline.json', 'data/satellites.json', 'data/stations.json', 'data/visual.json', 'data/meta.json',
 ];

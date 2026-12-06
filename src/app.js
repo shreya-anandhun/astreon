@@ -1,4 +1,4 @@
-// Overhead Tonight: wiring. Loads data, holds state, renders the panels, and
+// Astreon: wiring. Loads data, holds state, renders the panels, and
 // keeps the live bits ticking. The maths lives in src/astro/, the drawing in
 // src/ui/. Nothing here talks to a server except the one CelesTrak fetch.
 
@@ -18,6 +18,8 @@ import { initExplain, GLOSSARY, openExplain } from './ui/explain.js';
 import { createMap } from './ui/map.js';
 import { createSkyChart } from './ui/skychart.js';
 import { initLanding, popNumber } from './ui/landing.js';
+import { initSparkles, setSparklesEnabled, decorate, burst } from './ui/sparkles.js';
+import { initMotion } from './ui/motion.js';
 import { setLandRings, regionName } from './ui/regions.js';
 
 const $ = (id) => document.getElementById(id);
@@ -25,7 +27,7 @@ const RAD = 180 / Math.PI;
 const state = {
   location: savedLocation() || DEFAULT_LOCATION,
   observer: null, bundle: null, catalogue: null, sat: null, satMeta: null,
-  passes: [], selectedPass: null, nextPass: null, map: null, sky: null, coastline: null, showAll: false,
+  passes: [], selectedPass: null, nextPass: null, map: null, sky: null, coastline: null, showAll: false, hero: null,
 };
 
 /* ------------------------------------------------------------ formatting */
@@ -46,7 +48,7 @@ function initTheme() {
   const html = document.documentElement;
   const saved = localStorage.getItem('overhead.theme'); if (saved) html.dataset.theme = saved;
   const savedText = localStorage.getItem('overhead.text'); if (savedText) html.dataset.text = savedText;
-  const sync = () => { $('themeToggle').setAttribute('aria-pressed', html.dataset.theme === 'red'); document.querySelector('meta[name=theme-color]').content = '#000'; };
+  const sync = () => { const red = html.dataset.theme === 'red'; $('themeToggle').setAttribute('aria-pressed', red); document.querySelector('meta[name=theme-color]').content = '#000'; setSparklesEnabled(!red); state.hero?.setRed?.(red); };
   $('themeToggle').addEventListener('click', () => { html.dataset.theme = html.dataset.theme === 'red' ? 'dark' : 'red'; localStorage.setItem('overhead.theme', html.dataset.theme); sync(); renderAllStatic(); toast(html.dataset.theme === 'red' ? 'Red-light mode: keeps your night vision' : 'Dark mode'); });
   $('textToggle').addEventListener('click', () => { html.dataset.text = html.dataset.text === 'xl' ? 'large' : 'xl'; localStorage.setItem('overhead.text', html.dataset.text); setTimeout(() => { state.map?.resize(); state.sky?.resize(); renderAllStatic(); }, 50); });
   sync();
@@ -56,6 +58,7 @@ function initTheme() {
 function setLocation(loc, { announce = true } = {}) {
   state.location = loc;
   state.observer = makeObserver(loc.lat, loc.lon, loc.height || 0);
+  state.hero?.setObserver?.(loc.lat, loc.lon);
   saveLocation(loc);
   $('locName').textContent = loc.name === 'Your location' ? `Your location · ${formatLatLon(loc.lat, loc.lon)}` : `${loc.name} · ${formatLatLon(loc.lat, loc.lon)}`;
   $('passesLoc').textContent = loc.name.replace(' (default)', '');
@@ -94,6 +97,7 @@ function selectSatellite(id, { announce = true } = {}) {
   if (!rec) { toast('No orbit data for that satellite in the current set.'); return; }
   const meta = state.catalogue.featured.find((f) => f.id === id);
   state.sat = makeSatellite(rec);
+  state.hero?.setSatellite?.(state.sat);
   state.satMeta = meta || { id, name: prettyName(rec.OBJECT_NAME), fullName: rec.OBJECT_NAME, standardMag: stdMag(id), blurb: null };
   localStorage.setItem('overhead.sat', String(id));
   for (const el of ['satName', 'tonightSat', 'mapSat']) $(el).textContent = el === 'satName' ? state.satMeta.name : (id === 25544 ? 'the ISS' : state.satMeta.name);
@@ -157,6 +161,8 @@ function pickNextPass() {
 
 function renderAllStatic() {
   renderTonight(); renderPasses(); renderSkySelect(); renderSky(); renderMoonPlanets(); renderLearn();
+  decorate();
+  document.querySelectorAll('.next-summary .stat').forEach((st, i) => setTimeout(() => { st.classList.add('pop'); setTimeout(() => st.classList.remove('pop'), 600); }, i * 90));
 }
 
 /* --------------------------------------------------------------- tonight */
@@ -193,9 +199,10 @@ function tickCountdown() {
   else if (now <= end) { ms = end - now; label = '▲ LOOK UP NOW · visible for'; }
   else { pickNextPass(); renderAllStatic(); return; }
   const s = Math.floor(ms / 1000); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-  $('cdH').textContent = h > 99 ? `${Math.floor(h / 24)}d` : String(h).padStart(2, '0');
-  $('cdM').textContent = h > 99 ? String(h % 24).padStart(2, 'h') : String(m).padStart(2, '0');
-  $('cdS').textContent = h > 99 ? String(m).padStart(2, '0') : String(sec).padStart(2, '0');
+  const setDigit = (id, v) => { const el = $(id); if (el.textContent !== v) { el.textContent = v; el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); } };
+  setDigit('cdH', h > 99 ? `${Math.floor(h / 24)}d` : String(h).padStart(2, '0'));
+  setDigit('cdM', h > 99 ? String(h % 24).padStart(2, 'h') : String(m).padStart(2, '0'));
+  setDigit('cdS', h > 99 ? String(m).padStart(2, '0') : String(sec).padStart(2, '0'));
   $('cdLabel').textContent = label + (h > 99 ? ' (days:hours:min)' : '');
   $('nextCard').classList.toggle('live', now >= start);
 }
@@ -244,9 +251,11 @@ function renderPasses() {
     }
   }
   list.innerHTML = parts.join('');
+  const io = new IntersectionObserver((es) => es.forEach((en, i) => { if (en.isIntersecting) { setTimeout(() => en.target.classList.add('is-in'), (i % 8) * 70); io.unobserve(en.target); } }), { threshold: 0.15 });
+  list.querySelectorAll('.pass').forEach((li) => io.observe(li));
   list.querySelectorAll('.pass:not(.invisible)').forEach((li) => {
-    const go = () => { state.selectedPass = state.passes[Number(li.dataset.i)]; renderPasses(); renderSkySelect(); renderSky(); document.getElementById('sky').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-    li.addEventListener('click', (e) => { if (!e.target.closest('[data-explain]')) go(); });
+    const go = (e) => { state.selectedPass = state.passes[Number(li.dataset.i)]; if (e && e.clientX) burst(e.clientX, e.clientY, 10); renderPasses(); renderSkySelect(); renderSky(); document.getElementById('sky').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    li.addEventListener('click', (e) => { if (!e.target.closest('[data-explain]')) go(e); });
     li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   });
 }
@@ -328,7 +337,7 @@ function live() {
 
 /* ------------------------------------------------------------------ init */
 async function init() {
-  initTheme(); initExplain(); initLanding(); initLocationUI(); initSatUI(); initAlertUI();
+  initExplain(); initSparkles(); const landing = initLanding(); state.hero = landing.hero; initTheme(); initMotion(); initLocationUI(); initSatUI(); initAlertUI();
   $('showAll').addEventListener('change', (e) => { state.showAll = e.target.checked; renderPasses(); });
   $('skyPassSelect').addEventListener('change', (e) => { state.selectedPass = state.passes[Number(e.target.value)] || null; renderPasses(); renderSky(); });
   addEventListener('online', () => { $('offlineBadge').hidden = true; toast('Back online: refreshing orbit data'); loadData(true); });

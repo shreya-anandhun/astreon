@@ -3,20 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Overhead Tonight</title>
-<meta name="description" content="What can I see overhead tonight, where do I look, and when? Live ISS tracker, visible pass predictions, sky chart, Moon and planets. Works offline.">
+<title>Astreon</title>
+<meta name="description" content="Astreon: what can I see overhead tonight, where do I look, and when? Live ISS tracker, visible pass predictions, sky chart, Moon and planets. Works offline.">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="effects.css">
 </head>
 <body>
 <a class="skip" href="#app">Skip to tonight's sky</a>
+<div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+<div class="grain" aria-hidden="true"></div>
 
 <header class="topbar" id="topbar">
-  <a class="brand" href="#top" aria-label="Overhead Tonight, back to top">
-    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="6.5" fill="currentColor"/><ellipse cx="16" cy="16" rx="14" ry="5" fill="none" stroke="currentColor" stroke-width="1.5" transform="rotate(-25 16 16)"/><circle cx="27" cy="9" r="2.2" fill="var(--accent)"/></svg>
-    <span>Overhead <b>Tonight</b></span>
+  <a class="brand" href="#top" aria-label="Astreon, back to top">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="17" r="6.5" fill="currentColor"/><ellipse cx="15" cy="17" rx="13" ry="4.6" fill="none" stroke="currentColor" stroke-width="1.5" transform="rotate(-25 15 17)"/><path d="M25 3 C25.7 7 26.9 8.3 31 9 C26.9 9.7 25.7 11 25 15 C24.3 11 23.1 9.7 19 9 C23.1 8.3 24.3 7 25 3Z" fill="var(--accent)"/><path d="M6 4 C6.3 5.6 6.8 6.1 8.5 6.4 C6.8 6.7 6.3 7.2 6 8.8 C5.7 7.2 5.2 6.7 3.5 6.4 C5.2 6.1 5.7 5.6 6 4Z" fill="var(--accent)"/></svg>
+    <span>Astr<b>eon</b></span>
   </a>
   <nav class="topnav" aria-label="Sections">
     <a href="#tonight">Tonight</a><a href="#map">Map</a><a href="#passes">Passes</a><a href="#sky">Sky</a><a href="#moon">Moon</a><a href="#learn">Learn</a>
@@ -36,26 +39,30 @@
   <div class="grid-bg" aria-hidden="true"></div>
   <div class="hero-copy">
     <p class="eyebrow reveal"><span class="dot"></span>Chennai Amateur Astronomers’ Circle · skywatch tool</p>
-    <h1 class="hero-title"><span class="line"><span class="word">What’s</span> <span class="word">that</span></span><span class="line"><span class="word">bright</span> <span class="word accent">dot?</span></span></h1>
-    <p class="hero-sub reveal">A star, a plane, or the space station? Find out where to look and when, from a phone in a dark field, with no signal and no ads.</p>
+    <h1 class="wordmark" id="wordmark" aria-label="Astreon"><span class="hero-orbit" id="heroOrbit" aria-hidden="true"></span><span class="ch">A</span><span class="ch">s</span><span class="ch">t</span><span class="ch">r</span><span class="ch gold">e</span><span class="ch gold">o</span><span class="ch gold">n</span></h1>
+    <p class="tagline reveal" aria-live="off">Look up. <span class="cycle" id="cycleWord">Is that a star?</span><span class="caret"></span></p>
+    <p class="hero-question reveal">A star, a plane, or the space station? Astreon tells you where to look and when, from a phone in a dark field, with no signal and no ads.</p>
     <div class="hero-cta reveal">
-      <a class="btn btn-primary" href="#tonight" id="ctaTonight">Show me tonight <span class="arrow">↗</span></a>
-      <a class="btn btn-ghost" href="#how">How it works</a>
+      <a class="btn btn-primary magnetic" href="#tonight" id="ctaTonight">Show me tonight <span class="arrow">↗</span></a>
+      <a class="btn btn-ghost magnetic" href="#how">How it works</a>
     </div>
     <div class="hero-ticker reveal" id="heroTicker" aria-live="polite">
       <span class="pulse"></span><span id="heroTickerText">Finding the space station…</span>
     </div>
   </div>
+  <p class="hero-hint" id="heroHint" aria-hidden="true">drag the Earth · the station and the day/night line are live</p>
   <div class="scroll-hint" aria-hidden="true"><span>Scroll</span><i></i></div>
   <p class="hero-foot" aria-hidden="true">Every number on this page is computed on your device<br>from public orbit data. Tap anything underlined to learn why.</p>
   <p class="hero-foot right" aria-hidden="true">NO ACCOUNT · NO WEATHER · NO TRACKING</p>
 </section>
 
+<div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
+
 <!-- ============ 3D CARD WALL ============ -->
 <section class="wall" id="wall" aria-label="What this page does">
   <div class="wall-sticky">
     <div class="wall-title">
-      <h2>One page. <span class="accent">Everything overhead.</span></h2>
+      <h2 data-sparkles="5">One page. <span class="accent">Everything overhead.</span></h2>
       <p>Scroll to fly through it.</p>
     </div>
     <div class="wall-scene" id="wallScene">
@@ -74,15 +81,15 @@
   <div class="how-sticky">
     <div class="how-head">
       <p class="eyebrow"><span class="dot"></span>How it works · no magic, just geometry</p>
-      <h2>From a list of numbers<br>to <span class="accent">“look 32° up, north-west”</span></h2>
+      <h2 data-sparkles="4">From a list of numbers<br>to <span class="accent">“look 32° up, north-west”</span></h2>
     </div>
     <div class="how-track" id="howTrack">
-      <article class="step"><span class="num">01</span><h3>Orbit numbers</h3><p>CelesTrak publishes a snapshot of each orbit from US Space Force radar tracking: tilt, shape, speed and a drag term. A few kilobytes. <button class="tlink" data-explain="epoch">Why freshness matters</button></p><svg viewBox="0 0 160 90" class="step-art" aria-hidden="true"><text x="8" y="22" class="mono">INCLINATION 51.63</text><text x="8" y="44" class="mono">MEAN_MOTION 15.497</text><text x="8" y="66" class="mono">BSTAR 1.39e-4</text></svg></article>
-      <article class="step"><span class="num">02</span><h3>SGP4</h3><p>The standard orbit model turns that snapshot into a position at any moment, allowing for Earth’s equatorial bulge and thin air. The one step we take from a library. <button class="tlink" data-explain="sgp4">What SGP4 is</button></p><svg viewBox="0 0 160 90" class="step-art" aria-hidden="true"><ellipse cx="80" cy="45" rx="70" ry="28" class="orbit"/><circle cx="80" cy="45" r="14" class="earth"/><circle class="sat-dot" r="4"><animateMotion dur="6s" repeatCount="indefinite" path="M150 45 A70 28 0 1 1 10 45 A70 28 0 1 1 150 45"/></circle></svg></article>
-      <article class="step"><span class="num">03</span><h3>Spin the Earth</h3><p>That position is relative to the stars. The ground has turned underneath, so we rotate by the sidereal angle to get a position fixed to the planet. <button class="tlink" data-explain="lookAngles">The three steps</button></p><svg viewBox="0 0 160 90" class="step-art" aria-hidden="true"><circle cx="80" cy="45" r="34" class="earth"/><g class="spin"><line x1="80" y1="45" x2="114" y2="45" class="axis"/><circle cx="114" cy="45" r="3" class="sat-dot"/></g><line x1="80" y1="45" x2="80" y2="6" class="axis dashed"/></svg></article>
-      <article class="step"><span class="num">04</span><h3>Your horizon</h3><p>Your latitude and longitude become a point on the WGS84 globe. Subtract, rotate into east/north/up, and azimuth and elevation fall out of one atan2 and one asin.</p><svg viewBox="0 0 160 90" class="step-art" aria-hidden="true"><line x1="10" y1="80" x2="150" y2="80" class="axis"/><circle cx="40" cy="80" r="4" class="obs"/><circle cx="120" cy="22" r="4" class="sat-dot"/><line x1="40" y1="80" x2="120" y2="22" class="ray"/><path d="M70 80 A30 30 0 0 0 66 61" class="angle"/><text x="74" y="74" class="mono small">32°</text></svg></article>
-      <article class="step"><span class="num">05</span><h3>Lit, and dark</h3><p>Visible only if the satellite is in sunlight while you are in darkness: the Sun more than 6° below your horizon, and the satellite outside Earth’s shadow. <button class="tlink" data-explain="whyDusk">Why dusk and dawn</button></p><svg viewBox="0 0 160 90" class="step-art" aria-hidden="true"><circle cx="50" cy="45" r="22" class="earth"/><rect x="50" y="23" width="110" height="44" class="shadow"/><circle cx="130" cy="20" r="4" class="sat-dot"/><circle cx="130" cy="45" r="4" class="sat-dot dark"/><text x="2" y="12" class="mono small">☀ →</text></svg></article>
-      <article class="step"><span class="num">06</span><h3>Go outside</h3><p>Rise time, direction, peak height, how long, and how bright. Then we draw it on a chart you can hold over your head. <button class="tlink" data-explain="skyChart">Reading the chart</button></p><svg viewBox="0 0 160 90" class="step-art" aria-hidden="true"><circle cx="80" cy="45" r="40" class="orbit"/><path d="M48 75 Q 80 0 118 60" class="ray"/><text x="76" y="10" class="mono small">N</text><text x="34" y="49" class="mono small">E</text><text x="118" y="49" class="mono small">W</text></svg></article>
+      <article class="step tilt"><span class="glare"></span><span class="num">01</span><h3>Orbit numbers</h3><p>CelesTrak publishes a snapshot of each orbit from US Space Force radar tracking: tilt, shape, speed and a drag term. A few kilobytes. <button class="tlink" data-explain="epoch">Why freshness matters</button></p><svg viewBox="0 0 160 90" class="step-art" aria-hidden="true"><text x="8" y="22" class="mono">INCLINATION 51.63</text><text x="8" y="44" class="mono">MEAN_MOTION 15.497</text><text x="8" y="66" class="mono">BSTAR 1.39e-4</text></svg></article>
+      <article class="step tilt"><span class="glare"></span><span class="num">02</span><h3>SGP4</h3><p>The standard orbit model turns that snapshot into a position at any moment, allowing for Earth’s equatorial bulge and thin air. The one step we take from a library. <button class="tlink" data-explain="sgp4">What SGP4 is</button></p><svg viewBox="0 0 160 90" class="step-art" aria-hidden="true"><ellipse cx="80" cy="45" rx="70" ry="28" class="orbit"/><circle cx="80" cy="45" r="14" class="earth"/><circle class="sat-dot" r="4"><animateMotion dur="6s" repeatCount="indefinite" path="M150 45 A70 28 0 1 1 10 45 A70 28 0 1 1 150 45"/></circle></svg></article>
+      <article class="step tilt"><span class="glare"></span><span class="num">03</span><h3>Spin the Earth</h3><p>That position is relative to the stars. The ground has turned underneath, so we rotate by the sidereal angle to get a position fixed to the planet. <button class="tlink" data-explain="lookAngles">The three steps</button></p><svg viewBox="0 0 160 90" class="step-art" aria-hidden="true"><circle cx="80" cy="45" r="34" class="earth"/><g class="spin"><line x1="80" y1="45" x2="114" y2="45" class="axis"/><circle cx="114" cy="45" r="3" class="sat-dot"/></g><line x1="80" y1="45" x2="80" y2="6" class="axis dashed"/></svg></article>
+      <article class="step tilt"><span class="glare"></span><span class="num">04</span><h3>Your horizon</h3><p>Your latitude and longitude become a point on the WGS84 globe. Subtract, rotate into east/north/up, and azimuth and elevation fall out of one atan2 and one asin.</p><svg viewBox="0 0 160 90" class="step-art" aria-hidden="true"><line x1="10" y1="80" x2="150" y2="80" class="axis"/><circle cx="40" cy="80" r="4" class="obs"/><circle cx="120" cy="22" r="4" class="sat-dot"/><line x1="40" y1="80" x2="120" y2="22" class="ray"/><path d="M70 80 A30 30 0 0 0 66 61" class="angle"/><text x="74" y="74" class="mono small">32°</text></svg></article>
+      <article class="step tilt"><span class="glare"></span><span class="num">05</span><h3>Lit, and dark</h3><p>Visible only if the satellite is in sunlight while you are in darkness: the Sun more than 6° below your horizon, and the satellite outside Earth’s shadow. <button class="tlink" data-explain="whyDusk">Why dusk and dawn</button></p><svg viewBox="0 0 160 90" class="step-art" aria-hidden="true"><circle cx="50" cy="45" r="22" class="earth"/><rect x="50" y="23" width="110" height="44" class="shadow"/><circle cx="130" cy="20" r="4" class="sat-dot"/><circle cx="130" cy="45" r="4" class="sat-dot dark"/><text x="2" y="12" class="mono small">☀ →</text></svg></article>
+      <article class="step tilt"><span class="glare"></span><span class="num">06</span><h3>Go outside</h3><p>Rise time, direction, peak height, how long, and how bright. Then we draw it on a chart you can hold over your head. <button class="tlink" data-explain="skyChart">Reading the chart</button></p><svg viewBox="0 0 160 90" class="step-art" aria-hidden="true"><circle cx="80" cy="45" r="40" class="orbit"/><path d="M48 75 Q 80 0 118 60" class="ray"/><text x="76" y="10" class="mono small">N</text><text x="34" y="49" class="mono small">E</text><text x="118" y="49" class="mono small">W</text></svg></article>
     </div>
     <div class="how-progress" aria-hidden="true"><i id="howProgress"></i></div>
   </div>
@@ -90,6 +97,7 @@
 
 <!-- ============ THE APP ============ -->
 <section class="app" id="app">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="status-bar" id="statusBar">
     <button class="chip" id="locBtn" title="Change location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg><span id="locName">Chennai (default)</span></button>
     <button class="chip" id="satBtn" title="Choose a satellite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l4-4 4 4-4 4zM13 21l4-4 4 4-4 4zM9 9l6 6M13 3l8 8-3 3-8-8zM3 13l8 8-3 3-8-8z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span id="satName">ISS</span></button>
@@ -103,7 +111,7 @@
   <section class="panel tonight" id="tonight" aria-labelledby="tonightH">
     <div class="panel-head"><p class="eyebrow"><span class="dot"></span>Tonight</p><h2 id="tonightH">Next <span data-explain="pass" class="term">pass</span> of <span id="tonightSat">the ISS</span></h2></div>
     <div class="tonight-grid">
-      <div class="next-card" id="nextCard">
+      <div class="next-card tilt glow-border" id="nextCard" data-sparkles="5"><span class="glare"></span>
         <div class="countdown" id="countdown" aria-live="polite"><span class="cd-num" id="cdH">--</span><span class="cd-sep">:</span><span class="cd-num" id="cdM">--</span><span class="cd-sep">:</span><span class="cd-num" id="cdS">--</span></div>
         <p class="cd-label" id="cdLabel">computing passes…</p>
         <div class="next-summary" id="nextSummary"></div>
@@ -113,7 +121,7 @@
         </div>
         <p class="fineprint" id="alertNote">Alerts only fire while this page is open: there is no server to push them. On iPhone, add the page to your Home Screen first.</p>
       </div>
-      <div class="sun-card" id="sunCard">
+      <div class="sun-card tilt" id="sunCard"><span class="glare"></span>
         <h3><span data-explain="twilight" class="term">Darkness</span> tonight</h3>
         <dl id="sunTimes"></dl>
         <p class="fineprint" id="betaNote" hidden></p>
@@ -165,21 +173,22 @@
   <section class="panel" id="moon" aria-labelledby="moonH">
     <div class="panel-head"><p class="eyebrow"><span class="dot"></span>Also up there</p><h2 id="moonH">Moon &amp; <span class="term" data-explain="planets">planets</span> tonight</h2></div>
     <div class="moon-grid">
-      <div class="moon-card" id="moonCard"><canvas id="moonCanvas" width="160" height="160" aria-hidden="true"></canvas><div id="moonInfo"></div></div>
+      <div class="moon-card tilt" id="moonCard" data-sparkles="4"><span class="glare"></span><canvas id="moonCanvas" width="160" height="160" aria-hidden="true"></canvas><div id="moonInfo"></div></div>
       <ul class="planet-list" id="planetList"></ul>
     </div>
   </section>
 
   <!-- LEARN -->
   <section class="panel" id="learn" aria-labelledby="learnH">
-    <div class="panel-head"><p class="eyebrow"><span class="dot"></span>Teach as you go</p><h2 id="learnH">Questions people ask at the skywatch</h2></div>
+    <div class="panel-head"><p class="eyebrow"><span class="dot"></span>Teach as you go</p><h2 id="learnH" data-sparkles="4">Questions people ask at the skywatch</h2></div>
+    <canvas class="constellation" id="constellation" aria-hidden="true"></canvas>
     <div class="learn-grid" id="learnGrid"></div>
   </section>
 
   <footer class="foot">
     <p><b>Data:</b> CelesTrak GP elements (OMM JSON), fetched at most every 2 hours; a GitHub Action also keeps a copy in the repo. <b>Maths:</b> SGP4 via satellite.js; frames, look angles, Sun, shadow, passes and brightness written here and unit-tested. Moon and planets via astronomy-engine.</p>
-    <p><b>Approximate:</b> pass times (seconds, drifting with data age), shadow entry (a few seconds), brightness (about a magnitude). No weather data is used. <a href="https://github.com/shreya-anandhun/overhead-tonight#readme">README &amp; verification notes</a>.</p>
-    <p class="muted">Built for the Chennai Amateur Astronomers’ Circle. Free, open, no account.</p>
+    <p><b>Approximate:</b> pass times (seconds, drifting with data age), shadow entry (a few seconds), brightness (about a magnitude). No weather data is used. <a href="https://github.com/shreya-anandhun/astreon#readme">README &amp; verification notes</a>.</p>
+    <p class="muted">Astreon is built for the Chennai Amateur Astronomers’ Circle. Free, open, no account. ✦</p>
   </footer>
 </section>
 </main>

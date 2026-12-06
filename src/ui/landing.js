@@ -3,6 +3,8 @@
 // works", and reveal animations. All of it is decoration: the app below works
 // with none of it, and prefers-reduced-motion turns it all off.
 
+import { createGlobe } from './globe.js';
+
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ------------------------------------------------------------------ hero */
@@ -86,13 +88,15 @@ function heroCanvas(canvas) {
 
 /* -------------------------------------------------------------- scroll fx */
 export function initLanding() {
-  const hero = heroCanvas(document.getElementById('heroCanvas'));
+  const canvas = document.getElementById('heroCanvas');
+  let hero = null;
+  try { hero = createGlobe(canvas); } catch (e) { console.warn('WebGL globe unavailable, using 2D scene', e); }
+  if (!hero) hero = heroCanvas(canvas);
   const topbar = document.getElementById('topbar');
   addEventListener('scroll', () => topbar.classList.toggle('scrolled', scrollY > 40), { passive: true });
 
   if (reduced || !window.gsap) {
     document.querySelectorAll('.reveal, .in-view').forEach((el) => { el.style.opacity = 1; el.style.transform = 'none'; });
-    document.querySelectorAll('.hero-title .word').forEach((w) => (w.style.transform = 'none'));
     return { lenis: null, hero };
   }
   const { gsap, ScrollTrigger } = window;
@@ -113,13 +117,12 @@ export function initLanding() {
 
   // Intro
   const intro = gsap.timeline({ defaults: { ease: 'power4.out' } });
-  intro.to('.hero-title .word', { y: 0, duration: 1.2, stagger: 0.08 }, 0.15)
-    .to('.hero .reveal', { opacity: 1, y: 0, duration: 1, stagger: 0.12 }, 0.5);
+  intro.to('.hero .reveal', { opacity: 1, y: 0, duration: 1, stagger: 0.12 }, 0.9);
 
   // Hero scrub: copy drifts up and fades, the planet rises
   gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 0.6, onUpdate: (st) => hero.setProgress(st.progress) } })
-    .to('.hero-copy', { y: -140, opacity: 0, scale: 0.94, ease: 'none' }, 0)
-    .to('.hero-ticker, .scroll-hint, .hero-foot', { opacity: 0, ease: 'none' }, 0);
+    .to('.hero-copy', { y: -160, opacity: 0, scale: 0.92, ease: 'none' }, 0)
+    .to('.scroll-hint, .hero-foot, .hero-hint', { opacity: 0, ease: 'none' }, 0);
 
   // 3D card wall: cards fly from deep space past the camera
   const cards = gsap.utils.toArray('.wcard');

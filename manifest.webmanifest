@@ -1,7 +1,7 @@
 {
-  "name": "Overhead Tonight",
-  "short_name": "Overhead",
-  "description": "What can I see overhead tonight, where do I look, and when?",
+  "name": "Astreon",
+  "short_name": "Astreon",
+  "description": "Astreon: what can I see overhead tonight, where do I look, and when?",
   "start_url": "./#tonight",
   "display": "standalone",
   "background_color": "#000000",
